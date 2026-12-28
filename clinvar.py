@@ -1,4 +1,3 @@
-
 import requests
 import xml.etree.ElementTree as ET
 
@@ -76,7 +75,33 @@ def fetch_clinvar_xml(record_ids):
     return response.text
 
 
-# STEP 4: TEST EVERYTHING
+# STEP 4: SPECIFIC SEARCHES
+def find_record_ids(search_type, value):
+    """search_type is "gene", "hgvs", "rsid" or "id" (Variation ID)."""
+    value = value.strip()
+
+    if search_type == "gene":
+        return search_clinvar(f"{value}[gene]")
+
+    if search_type == "hgvs":
+        if ":" not in value:
+            raise ValueError("Include the transcript, e.g. NM_007294.4:c.439T>G")
+        return search_clinvar(f'"{value}"')
+
+    if search_type == "rsid":
+        if not (value.lower().startswith("rs") and value[2:].isdigit()):
+            raise ValueError("An rsID looks like rs followed by digits.")
+        return search_clinvar(value.lower())
+
+    if search_type == "id":
+        if not value.isdigit():
+            raise ValueError("A Variation ID contains digits only.")
+        return [value]  # no search needed: fetch it directly
+
+    raise ValueError("Search type must be gene, hgvs, rsid or id.")
+
+
+# STEP 5: TEST EVERYTHING
 if __name__ == "__main__":
 
     print("Connecting to ClinVar...")
