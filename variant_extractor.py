@@ -1,4 +1,3 @@
-
 import xml.etree.ElementTree as ET
 
 
@@ -52,23 +51,24 @@ def extract_variant_information(xml_file):
                     condition.text.strip()
                 )
 
-        # 4. Extract germline classification
-        for classification in record.findall(
-            ".//GermlineClassification"
-        ):
+        # 4. Extract germline classification (the variant-level summary)
+        germline = record.find(
+            "./ClassifiedRecord/Classifications/GermlineClassification"
+        )
 
-            if classification.text:
+        # 5. Extract its review status
+        if germline is not None:
+
+            description = germline.findtext("Description")
+            status = germline.findtext("ReviewStatus")
+
+            if description:
                 variant["germline_classification"].append(
-                    classification.text.strip()
+                    description.strip()
                 )
 
-        # 5. Extract review status
-        for review in record.findall(".//ReviewStatus"):
-
-            if review.text:
-                variant["review_status"].append(
-                    review.text.strip()
-                )
+            if status:
+                variant["review_status"].append(status.strip())
 
         # 6. Extract assertion
         for assertion in record.findall(".//Assertion"):
